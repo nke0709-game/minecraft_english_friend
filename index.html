@@ -353,7 +353,7 @@
         var listening = false;
         var keepListening = false;
         var isSpeaking = false;
-        var restartCount = 0;
+        var restartTimer = null;
         var lastAiReply = "";
         var chatHistory = [];
         var rec = null;
@@ -638,14 +638,14 @@
                         chat.scrollTop = chat.scrollHeight;
                         chatHistory.push({ role: 'model', parts: [{ text: parsed.text }] });
                         speak(parsed.text, null);
-                        setStatus(listening ? '통역 완료! 아이 말 계속 듣는 중...' : '통역 완료!');
+                        setStatus(keepListening ? '통역 완료! 아이 말 계속 듣는 중...' : '통역 완료!');
                     } else {
                         lastAiReply = parsed.text.toLowerCase();
                         chatHistory.push({ role: 'user', parts: [{ text: text }] });
                         chatHistory.push({ role: 'model', parts: [{ text: parsed.text }] });
                         addMsg('alex', parsed.text, parsed.npc);
                         speak(parsed.text, parsed.npc);
-                        setStatus(listening ? '듣고 있어요!' : '완료');
+                        setStatus(keepListening ? '듣고 있어요!' : '완료');
                     }
                 } else if (d && d.error && d.error.message) {
                     setStatus('오류: ' + d.error.message);
@@ -707,6 +707,18 @@
             return voices[0];
         }
 
+        function safeRestartMic() {
+            if (!keepListening || listening || !rec) return;
+            clearTimeout(restartTimer);
+            restartTimer = setTimeout(function () {
+                if (keepListening && !listening && rec) {
+                    try {
+                        rec.start();
+                    } catch (e) {}
+                }
+            }, 350);
+        }
+
         function speak(text, npcType) {
             if (!window.speechSynthesis) {
                 setStatus('이 브라우저는 음성 읽기를 지원하지 않습니다');
@@ -744,10 +756,12 @@
             u.onend = function () {
                 setTimeout(function () {
                     isSpeaking = false;
+                    safeRestartMic();
                 }, 900);
             };
             u.onerror = function () {
                 isSpeaking = false;
+                safeRestartMic();
             };
 
             window.speechSynthesis.speak(u);
@@ -760,10 +774,13 @@
                 setStatus('이 브라우저는 음성 인식을 지원하지 않습니다');
                 return;
             }
-            if (listening && rec) {
+            if (keepListening || listening) {
                 keepListening = false;
                 listening = false;
-                rec.stop();
+                clearTimeout(restartTimer);
+                if (rec) {
+                    try { rec.stop(); } catch (e) {}
+                }
                 btn.classList.remove('on');
                 btn.textContent = '🎤 말하기 시작';
                 setStatus('음성 인식 중지됨');
@@ -777,7 +794,6 @@
 
             rec.onstart = function () {
                 listening = true;
-                restartCount = 0;
                 btn.classList.add('on');
                 btn.textContent = '🛑 말하기 중지';
                 setStatus('계속 듣고 있어요... (중지하려면 버튼 클릭)');
@@ -798,20 +814,20 @@
                 if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
                     keepListening = false;
                     listening = false;
+                    clearTimeout(restartTimer);
                     btn.classList.remove('on');
                     btn.textContent = '🎤 말하기 시작';
                     setStatus('마이크 권한을 허용해 주세요');
-                    return;
-                }
-                if (e.error !== 'no-speech' && e.error !== 'aborted') {
-                    restartCount++;
                 }
             };
             rec.onend = function () {
                 listening = false;
-                keepListening = false;
-                btn.classList.remove('on');
-                btn.textContent = '🎤 말하기 시작';
+                if (keepListening) {
+                    safeRestartMic();
+                } else {
+                    btn.classList.remove('on');
+                    btn.textContent = '🎤 말하기 시작';
+                }
             };
             rec.start();
         }
