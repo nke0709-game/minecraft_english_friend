@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alex English Friend</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f3f4f6;
+            color: #1f2937;
+            padding: 12px;
+            line-height: 1.4;
+        }
+        .wrap {
+            max-width: 520px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        }
+        .title {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .title h1 {
+            font-size: 20px;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+        .title p {
+            font-size: 13px;
+            color: #6b7280;
+        }
+        .api-bar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .api-bar input {
+            flex: 1;
+            padding: 8px 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 12px;
+            min-width: 0;
+        }
+        .api-bar button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 10px;
+            background: #374151;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .voice-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            color: #374151;
+        }
+        .voice-bar select {
+            flex: 1 1 180px;
+            padding: 6px 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 12px;
+            background: #ffffff;
+            min-width: 0;
+        }
+        .rate-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1 1 130px;
+            white-space: nowrap;
+        }
+        .rate-wrap input[type="range"] {
+            flex: 1;
+            min-width: 60px;
+        }
+        .npc-toggle {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #4b5563;
+            padding-top: 4px;
+            border-top: 1px dashed #e5e7eb;
+        }
+        .npc-toggle label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .modes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .mode-btn {
+            flex: 1 1 30%;
+            padding: 8px 6px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background: #f9fafb;
+            color: #374151;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+        .mode-btn.active {
+            background: #4f46e5;
+            color: #ffffff;
+            border-color: #4f46e5;
+        }
+        .controls {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .ctrl-btn {
+            flex: 1;
+            padding: 10px 8px;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            background: #e5e7eb;
+            color: #1f2937;
+            min-width: 100px;
+        }
+        .ctrl-btn.mic.on {
+            background: #ef4444;
+            color: #ffffff;
+        }
+        .ctrl-btn.screen.on {
+            background: #10b981;
+            color: #ffffff;
+        }
+        .ctrl-btn.look {
+            background: #f59e0b;
+            color: #ffffff;
+            flex: 1 1 100%;
+        }
+        .status {
+            font-size: 12px;
+            color: #4f46e5;
+            background: #eef2ff;
+            padding: 6px 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            text-align: center;
+            font-weight: 600;
+        }
+        .preview-box {
+            display: none;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #d1d5db;
+            background: #000;
+        }
+        .preview-box video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .chat {
+            height: 260px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 10px;
+            background: #f9fafb;
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .msg {
+            max-width: 85%;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            word-break: break-word;
+        }
+        .msg.me {
+            align-self: flex-end;
+            background: #4f46e5;
+            color: #ffffff;
+            border-bottom-right-radius: 2px;
+        }
+        .msg.me .tr-sub {
+            margin-top: 5px;
+            padding-top: 5px;
+            border-top: 1px solid rgba(255, 255, 255, 0.35);
+            font-size: 12px;
+            color: #e0e7ff;
+            font-weight: 600;
+        }
+        .msg.alex {
+            align-self: flex-start;
+            background: #ffffff;
+            color: #111827;
+            border: 1px solid #e5e7eb;
+            border-bottom-left-radius: 2px;
+        }
+        .msg.alex .tr-sub {
+            margin-top: 5px;
+            padding-top: 5px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 12px;
+            color: #4f46e5;
+            font-weight: 600;
+        }
+        .npc-tag {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            color: #4f46e5;
+            background: #eef2ff;
+            padding: 1px 6px;
+            border-radius: 999px;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+        .form {
+            display: flex;
+            gap: 6px;
+        }
+        .form input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 14px;
+            min-width: 0;
+        }
+        .form button {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 10px;
+            background: #4f46e5;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .sub-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+        .clear-btn {
+            background: none;
+            border: none;
+            color: #6b7280;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="title">
+            <h1>Alex English Friend</h1>
+            <p>모드를 고르고 말하거나 입력해 보세요!</p>
+        </div>
+
+        <div class="api-bar">
+            <input id="apiKeyInput" type="password" placeholder="Gemini API 키를 입력하세요">
+            <button type="button" onclick="saveApiKey()">저장</button>
+        </div>
+
+        <div class="voice-bar">
+            <select id="voiceSelect" onchange="saveVoiceSettings()" title="현재 모드의 영어 목소리 선택">
+                <option value="">기본 영어 목소리</option>
+            </select>
+            <div class="rate-wrap">
+                <label for="rateSlider">속도 <span id="rateVal">0.95</span>x</label>
+                <input id="rateSlider" type="range" min="0.6" max="1.3" step="0.05" value="0.95" oninput="updateRateLabel()" onchange="saveVoiceSettings()">
+            </div>
+            <div class="npc-toggle">
+                <label>
+                    <input id="autoNpcToggle" type="checkbox" checked onchange="saveNpcToggle()">
+                    🎭 화면·역할에 맞춰 NPC 목소리 자동 변신
+                </label>
+            </div>
+        </div>
+
+        <div class="modes">
+            <button type="button" class="mode-btn active" onclick="setMode('minecraft', this)">⛏️ 마크</button>
+            <button type="button" class="mode-btn" onclick="setMode('cafe', this)">☕ 카페</button>
+            <button type="button" class="mode-btn" onclick="setMode('hospital', this)">🏥 병원</button>
+            <button type="button" class="mode-btn" onclick="setMode('flight', this)">✈️ 승무원</button>
+            <button type="button" class="mode-btn" onclick="setMode('school', this)">🏫 학교</button>
+            <button type="button" class="mode-btn" onclick="setMode('mart', this)">🛒 마트</button>
+        </div>
+
+        <div class="controls">
+            <button id="micBtn" type="button" class="ctrl-btn mic" onclick="toggleMic()">🎤 말하기 시작</button>
+            <button id="screenBtn" type="button" class="ctrl-btn screen" onclick="toggleScreen()">👀 화면 보기</button>
+            <button type="button" class="ctrl-btn look" onclick="lookScreen()">✨ 지금 화면 보고 말하기</button>
+        </div>
+
+        <div id="status" class="status">준비됨</div>
+
+        <div id="previewBox" class="preview-box">
+            <video id="screenVideo" autoplay playsinline muted></video>
+        </div>
+
+        <div id="chat" class="chat">
+            <div class="msg alex">Hi! I'm Alex. Let's make a house!</div>
+        </div>
+
+        <form class="form" onsubmit="sendText(event)">
+            <input id="textInput" type="text" placeholder="...">
+            <button type="submit">보내기</button>
+        </form>
+
+        <div class="sub-actions">
+            <button type="button" class="clear-btn" onclick="clearChat()">대화 초기화</button>
+        </div>
+    </div>
+
+    <canvas id="capCanvas" style="display:none;"></canvas>
+
+    <script>
+        var mode = 'minecraft';
+        var busy = false;
+        var listening = false;
+        var keepListening = false;
+        var isSpeaking = false;
+        var restartCount = 0;
+        var lastAiReply = "";
+        var chatHistory = [];
+        var rec = null;
+        var stream = null;
+        var apiKey = localStorage.getItem('gemini_api_key') || "";
+        var savedRate = parseFloat(localStorage.getItem('alex_voice_rate')) || 0.95;
+        var autoNpcEnabled = localStorage.getItem('alex_auto_npc') !== 'false';
+        var modeVoices = {};
+        try {
+            modeVoices = JSON.parse(localStorage.getItem('alex_mode_voices') || '{}');
+        } catch (e) {
+            modeVoices = {};
+        }
+
+        var easyRule = " LEVEL RULE: ALWAYS reply in 100% ENGLISH ONLY. NEVER use Korean. Speak to a 6-year-old beginner. First ANSWER what the child just said naturally, then add 1 short idea or question. Use ONLY very basic words. Reply in ONLY 1-2 very short sentences (max 8-10 words total).";
+
+        var prompts = {
+            minecraft: "You are Alex, a helpful Minecraft guide and friend. First ANSWER what the child says! Teach crafting recipes, building, AND exact PC controls using super easy words: Walk=W/A/S/D, Run=double W or Ctrl+W, Jump=Space, Fly=double Space, Break=left click, Place=right click, Bag/Inventory=E, Crouch=Shift, Drop=Q, Switch item=mouse wheel or 1-9. Examples: 'Press W twice to run!', 'Right click to place a block!', 'Press E to open your bag!', 'Use 3 wool and 3 wood for a bed!' Look at the screen if provided." + easyRule,
+            cafe: "STRICT ROLE: The child is the CAFE WORKER. You are ALWAYS the CUSTOMER ordering food or drinks. Answer what the worker says first! Start your reply with [woman], [man], [girl], [boy], or [grandpa]. Example: [woman] One milk, please!" + easyRule,
+            hospital: "STRICT ROLE: The child is the DOCTOR. You are ALWAYS the PATIENT. Answer the doctor first! Start your reply with [boy], [girl], [man], [woman], or [grandpa]. Example: [grandpa] My leg hurts." + easyRule,
+            flight: "STRICT ROLE: The child is the FLIGHT ATTENDANT. You are ALWAYS the PASSENGER. Answer the flight attendant first! Start your reply with [man], [woman], [boy], [girl], or [grandpa]. Example: [girl] Water, please!" + easyRule,
+            school: "You are a teacher or classmate at school. Answer the child first! Start your reply with [woman], [man], [girl], or [boy]. Example: [boy] Let's draw a dog!" + easyRule,
+            mart: "STRICT ROLE: The child is the CASHIER. You are ALWAYS the SHOPPER. Answer the cashier first! Start your reply with [woman], [man], [girl], [boy], or [grandpa]. Example: [woman] Where are the apples?" + easyRule,
+            interpreter: "You are a STRICT Korean-to-English translator. DO NOT answer. Translate the Korean sentence into 1 very short, easy English sentence for a 6-year-old kid (max 6-7 words). Output ONLY the English translation."
+        };
+
+        var npcProfiles = {
+            boy:     { label: '👦 소년',    pitch: 1.25, rateMul: 1.05, gender: 'male' },
+            girl:    { label: '👧 소녀',    pitch: 1.30, rateMul: 1.02, gender: 'female' },
+            man:     { label: '👨 남자',    pitch: 0.92, rateMul: 0.98, gender: 'male' },
+            woman:   { label: '👩 여자',    pitch: 1.05, rateMul: 0.98, gender: 'female' },
+            grandpa: { label: '👴 할아버지', pitch: 0.78, rateMul: 0.85, gender: 'male' }
+        };
+
+        function getEnVoices() {
+            if (!window.speechSynthesis) return [];
+            var voices = window.speechSynthesis.getVoices().filter(function (v) {
+                return v.lang && v.lang.toLowerCase().indexOf('en') === 0;
+            });
+            voices.sort(function (a, b) {
+                var aAna = /ana online \(natural\)/i.test(a.name) ? 0 : 1;
+                var bAna = /ana online \(natural\)/i.test(b.name) ? 0 : 1;
+                if (aAna !== bAna) return aAna - bAna;
+                var aGood = /natural|aria|jenny|guy|christopher|google us/i.test(a.name) ? 0 : 1;
+                var bGood = /natural|aria|jenny|guy|christopher|google us/i.test(b.name) ? 0 : 1;
+                if (aGood !== bGood) return aGood - bGood;
+                return a.name.localeCompare(b.name);
+            });
+            return voices;
+        }
+
+        function loadVoices() {
+            if (!window.speechSynthesis) return;
+            var select = document.getElementById('voiceSelect');
+            if (!select) return;
+            var voices = getEnVoices();
+            select.innerHTML = '';
+            if (voices.length === 0) {
+                var emptyOpt = document.createElement('option');
+                emptyOpt.value = '';
+                emptyOpt.textContent = '기본 영어 목소리';
+                select.appendChild(emptyOpt);
+                return;
+            }
+            var anaVoice = voices.find(function (v) {
+                return /microsoft ana online \(natural\)/i.test(v.name);
+            });
+            if (mode === 'minecraft' && anaVoice) {
+                modeVoices['minecraft'] = anaVoice.name;
+            }
+            var currentVoice = modeVoices[mode] || '';
+            voices.forEach(function (v) {
+                var opt = document.createElement('option');
+                opt.value = v.name;
+                opt.textContent = v.name + ' (' + v.lang + ')';
+                if (v.name === currentVoice) opt.selected = true;
+                select.appendChild(opt);
+            });
+            if (!currentVoice && voices.length > 0) {
+                modeVoices[mode] = (mode === 'minecraft' && anaVoice) ? anaVoice.name : voices[0].name;
+                select.value = modeVoices[mode];
+            }
+        }
+
+        function updateRateLabel() {
+            var val = document.getElementById('rateSlider').value;
+            document.getElementById('rateVal').textContent = parseFloat(val).toFixed(2);
+        }
+
+        function saveVoiceSettings() {
+            var select = document.getElementById('voiceSelect');
+            var slider = document.getElementById('rateSlider');
+            if (select) {
+                modeVoices[mode] = select.value;
+                localStorage.setItem('alex_mode_voices', JSON.stringify(modeVoices));
+            }
+            if (slider) {
+                savedRate = parseFloat(slider.value) || 0.95;
+                localStorage.setItem('alex_voice_rate', savedRate);
+                updateRateLabel();
+            }
+            setStatus('[' + mode + '] 목소리 설정이 저장되었습니다');
+        }
+
+        function saveNpcToggle() {
+            var cb = document.getElementById('autoNpcToggle');
+            autoNpcEnabled = cb ? cb.checked : true;
+            localStorage.setItem('alex_auto_npc', autoNpcEnabled ? 'true' : 'false');
+            setStatus(autoNpcEnabled ? 'NPC 자동 목소리 변신 켜짐' : '모드별 고정 목소리 사용');
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            if (apiKey) {
+                document.getElementById('apiKeyInput').value = apiKey;
+            }
+            var slider = document.getElementById('rateSlider');
+            if (slider) {
+                slider.value = savedRate;
+                updateRateLabel();
+            }
+            var cb = document.getElementById('autoNpcToggle');
+            if (cb) cb.checked = autoNpcEnabled;
+            loadVoices();
+            if (window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = loadVoices;
+            }
+        });
+
+        function setStatus(msg) {
+            document.getElementById('status').textContent = msg;
+        }
+
+        function saveApiKey() {
+            var val = document.getElementById('apiKeyInput').value.trim();
+            apiKey = val;
+            if (val) {
+                localStorage.setItem('gemini_api_key', val);
+                setStatus('API 키가 저장되었습니다');
+            } else {
+                localStorage.removeItem('gemini_api_key');
+                setStatus('API 키가 삭제되었습니다');
+            }
+        }
+
+        function setMode(m, btn) {
+            mode = m;
+            var btns = document.querySelectorAll('.mode-btn');
+            for (var i = 0; i < btns.length; i++) {
+                btns[i].classList.remove('active');
+            }
+            if (btn) btn.classList.add('active');
+
+            loadVoices();
+
+            var greetings = {
+                minecraft: { npc: 'boy', text: "Hi! Let's make a house!" },
+                cafe: { npc: 'woman', text: "Hi! One juice, please!" },
+                hospital: { npc: 'boy', text: "Doctor, my tummy hurts." },
+                flight: { npc: 'girl', text: "Hi! Water, please!" },
+                school: { npc: 'boy', text: "Hi! Let's play!" },
+                mart: { npc: 'woman', text: "Hi! Where is the milk?" }
+            };
+
+            var g = greetings[m];
+            chatHistory = [];
+            setStatus('모드 변경됨: ' + m);
+            if (g && g.text) {
+                addMsg('alex', g.text, g.npc);
+                chatHistory.push({ role: 'model', parts: [{ text: g.text }] });
+                speak(g.text, g.npc);
+            }
+        }
+
+        function toggleScreen() {
+            var btn = document.getElementById('screenBtn');
+            var box = document.getElementById('previewBox');
+            var video = document.getElementById('screenVideo');
+            if (stream) {
+                stream.getTracks().forEach(function (t) { t.stop(); });
+                stream = null;
+                video.srcObject = null;
+                box.style.display = 'none';
+                btn.classList.remove('on');
+                btn.textContent = '👀 화면 보기';
+                setStatus('화면 공유 종료됨');
+                return;
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+                setStatus('PC 크롬/엣지 브라우저에서만 화면 공유를 지원합니다');
+                return;
+            }
+            navigator.mediaDevices.getDisplayMedia({ video: true })
+                .then(function (s) {
+                    stream = s;
+                    video.srcObject = s;
+                    box.style.display = 'block';
+                    btn.classList.add('on');
+                    btn.textContent = '🛑 화면 끄기';
+                    setStatus('화면 공유 중! 이제 화면 보고 말하기를 눌러보세요');
+                    s.getVideoTracks()[0].onended = function () {
+                        if (stream) toggleScreen();
+                    };
+                })
+                .catch(function () {
+                    setStatus('화면 공유가 취소되었습니다');
+                });
+        }
+
+        function snap() {
+            if (!stream) return null;
+            var video = document.getElementById('screenVideo');
+            if (!video.videoWidth) return null;
+            var canvas = document.getElementById('capCanvas');
+            canvas.width = 640;
+            canvas.height = Math.round((video.videoHeight / video.videoWidth) * 640);
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL('image/jpeg', 0.7).split(',')[1];
+        }
+
+        function sendText(e) {
+            e.preventDefault();
+            var input = document.getElementById('textInput');
+            var txt = input.value.trim();
+            if (!txt) return;
+            input.value = '';
+            askAI(txt);
+        }
+
+        function parseNpcReply(raw) {
+            var match = raw.match(/^\s*\[(boy|girl|man|woman|grandpa)\]\s*/i);
+            if (match) {
+                return {
+                    npc: match[1].toLowerCase(),
+                    text: raw.replace(match[0], '').trim()
+                };
+            }
+            return { npc: null, text: raw.trim() };
+        }
+
+        function askAI(text, capturedImg) {
+            if (busy) return;
+            if (!apiKey) {
+                setStatus('상단에 Gemini API 키를 먼저 입력하고 저장해 주세요');
+                return;
+            }
+            busy = true;
+            var isMomRequest = /[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/.test(text);
+            var myMsgEl = addMsg(isMomRequest ? 'alex' : 'me', text);
+            setStatus('생각 중...');
+
+            var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + apiKey;
+            var parts = [{ text: isMomRequest ? 'Translate this Korean sentence to kid-friendly English ONLY: ' + text : text }];
+            var img = capturedImg || snap();
+            if (img && !isMomRequest) {
+                parts.push({ inlineData: { mimeType: 'image/jpeg', data: img } });
+            }
+
+            var requestContents = isMomRequest
+                ? [{ role: 'user', parts: parts }]
+                : chatHistory.slice(-10).concat([{ role: 'user', parts: parts }]);
+
+            fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: requestContents,
+                    systemInstruction: { parts: [{ text: prompts[isMomRequest ? 'interpreter' : mode] }] }
+                })
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                var reply = d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts[0].text;
+                if (reply) {
+                    var parsed = parseNpcReply(reply);
+                    if (isMomRequest) {
+                        var trDiv = document.createElement('div');
+                        trDiv.className = 'tr-sub';
+                        trDiv.textContent = parsed.text;
+                        myMsgEl.appendChild(trDiv);
+                        var chat = document.getElementById('chat');
+                        chat.scrollTop = chat.scrollHeight;
+                        chatHistory.push({ role: 'model', parts: [{ text: parsed.text }] });
+                        speak(parsed.text, null);
+                        setStatus(listening ? '통역 완료! 아이 말 계속 듣는 중...' : '통역 완료!');
+                    } else {
+                        lastAiReply = parsed.text.toLowerCase();
+                        chatHistory.push({ role: 'user', parts: [{ text: text }] });
+                        chatHistory.push({ role: 'model', parts: [{ text: parsed.text }] });
+                        addMsg('alex', parsed.text, parsed.npc);
+                        speak(parsed.text, parsed.npc);
+                        setStatus(listening ? '듣고 있어요!' : '완료');
+                    }
+                } else if (d && d.error && d.error.message) {
+                    setStatus('오류: ' + d.error.message);
+                } else {
+                    setStatus('응답을 받지 못했어요 (API 키를 확인해 주세요)');
+                }
+            })
+            .catch(function (err) {
+                setStatus('연결 오류: ' + (err && err.message ? err.message : '네트워크 확인'));
+            })
+            .finally(function () {
+                busy = false;
+            });
+        }
+
+        function lookScreen() {
+            var img = snap();
+            if (!img) {
+                setStatus('먼저 화면 보기를 켜주세요');
+                return;
+            }
+            askAI('Look at this screen and say 1 very short easy sentence (max 6 words).', img);
+        }
+
+        function addMsg(who, text, npcType) {
+            var chat = document.getElementById('chat');
+            var div = document.createElement('div');
+            div.className = 'msg ' + who;
+            if (who === 'alex' && npcType && npcProfiles[npcType] && autoNpcEnabled && mode !== 'minecraft') {
+                var badge = document.createElement('span');
+                badge.className = 'npc-tag';
+                badge.textContent = npcProfiles[npcType].label;
+                div.appendChild(badge);
+                div.appendChild(document.createTextNode(text));
+            } else {
+                div.textContent = text;
+            }
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+            return div;
+        }
+
+        function clearChat() {
+            document.getElementById('chat').innerHTML = '';
+            chatHistory = [];
+            setStatus('대화가 초기화되었습니다');
+        }
+
+        function pickVoiceForNpc(npcType, voices) {
+            var profile = npcProfiles[npcType];
+            if (!profile || voices.length === 0) return null;
+            var maleRegex = /guy|christopher|eric|andrew|brian|roger|steffan|david|mark|george|ryan|abeo|male/i;
+            var femaleRegex = /aria|jenny|ava|emma|michelle|ana|zira|samantha|libby|sonia|female/i;
+            var targetRegex = (profile.gender === 'male') ? maleRegex : femaleRegex;
+            var matched = voices.filter(function (v) { return targetRegex.test(v.name); });
+            if (matched.length > 0) {
+                return matched[Math.floor(Math.random() * matched.length)];
+            }
+            return voices[0];
+        }
+
+        function speak(text, npcType) {
+            if (!window.speechSynthesis) {
+                setStatus('이 브라우저는 음성 읽기를 지원하지 않습니다');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            u.rate = savedRate;
+            u.pitch = 1.05;
+
+            var voices = getEnVoices();
+            var chosenVoice = null;
+
+            if (autoNpcEnabled && npcType && npcProfiles[npcType] && mode !== 'minecraft') {
+                var profile = npcProfiles[npcType];
+                u.pitch = profile.pitch;
+                u.rate = Math.min(1.3, Math.max(0.6, savedRate * profile.rateMul));
+                chosenVoice = pickVoiceForNpc(npcType, voices);
+            } else if (modeVoices[mode]) {
+                for (var i = 0; i < voices.length; i++) {
+                    if (voices[i].name === modeVoices[mode]) {
+                        chosenVoice = voices[i];
+                        break;
+                    }
+                }
+            }
+
+            if (chosenVoice) {
+                u.voice = chosenVoice;
+            }
+
+            isSpeaking = true;
+
+            u.onend = function () {
+                setTimeout(function () {
+                    isSpeaking = false;
+                }, 900);
+            };
+            u.onerror = function () {
+                isSpeaking = false;
+            };
+
+            window.speechSynthesis.speak(u);
+        }
+
+        function toggleMic() {
+            var btn = document.getElementById('micBtn');
+            var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+                setStatus('이 브라우저는 음성 인식을 지원하지 않습니다');
+                return;
+            }
+            if (listening && rec) {
+                keepListening = false;
+                listening = false;
+                rec.stop();
+                btn.classList.remove('on');
+                btn.textContent = '🎤 말하기 시작';
+                setStatus('음성 인식 중지됨');
+                return;
+            }
+            keepListening = true;
+            rec = new SpeechRec();
+            rec.lang = 'en-US';
+            rec.interimResults = false;
+            rec.continuous = true;
+
+            rec.onstart = function () {
+                listening = true;
+                restartCount = 0;
+                btn.classList.add('on');
+                btn.textContent = '🛑 말하기 중지';
+                setStatus('계속 듣고 있어요... (중지하려면 버튼 클릭)');
+            };
+            rec.onresult = function (e) {
+                if (isSpeaking || busy) return;
+                var last = e.results.length - 1;
+                var txt = e.results[last][0].transcript;
+                if (txt && txt.trim()) {
+                    var clean = txt.trim().toLowerCase();
+                    if (lastAiReply && (lastAiReply.indexOf(clean) !== -1 || clean.indexOf(lastAiReply) !== -1)) {
+                        return;
+                    }
+                    askAI(txt.trim());
+                }
+            };
+            rec.onerror = function (e) {
+                if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+                    keepListening = false;
+                    listening = false;
+                    btn.classList.remove('on');
+                    btn.textContent = '🎤 말하기 시작';
+                    setStatus('마이크 권한을 허용해 주세요');
+                    return;
+                }
+                if (e.error !== 'no-speech' && e.error !== 'aborted') {
+                    restartCount++;
+                }
+            };
+            rec.onend = function () {
+                listening = false;
+                keepListening = false;
+                btn.classList.remove('on');
+                btn.textContent = '🎤 말하기 시작';
+            };
+            rec.start();
+        }
+    </script>
+</body>
+</html>
