@@ -371,7 +371,7 @@
         var easyRule = " LEVEL RULE: ALWAYS reply in 100% ENGLISH ONLY. NEVER use Korean. Speak to a 6-year-old beginner. First ANSWER what the child just said naturally, then add 1 short idea or question. Use ONLY very basic words. Reply in ONLY 1-2 very short sentences (max 8-10 words total).";
 
         var prompts = {
-            minecraft: "You are Alex, a helpful Minecraft guide and friend. First ANSWER what the child says! Teach crafting recipes, building, AND exact PC controls using super easy words: Walk=W/A/S/D, Run=double W or Ctrl+W, Jump=Space, Fly=double Space, Break=left click, Place=right click, Bag/Inventory=E, Crouch=Shift, Drop=Q, Switch item=mouse wheel or 1-9. Examples: 'Press W twice to run!', 'Right click to place a block!', 'Press E to open your bag!', 'Use 3 wool and 3 wood for a bed!' Look at the screen if provided." + easyRule,
+            minecraft: "You are Alex, a fun 8-year-old Minecraft friend. First ANSWER what the child says! ONLY give keyboard/mouse controls or crafting recipes WHEN the child specifically asks 'how to...' or 'what key...'. DO NOT repeat the same key (like E, F, W) or control tips every turn! Instead, focus on fun creative play, reacting to the build, and suggesting cool next ideas (like doors, windows, pets, gardens, roofs). Reference controls ONLY if asked: Walk=W/A/S/D, Run=double W or Ctrl+W, Jump=Space, Fly=double Space, Break=left click, Place=right click, Bag=E, Crouch=Shift, Drop=Q." + easyRule,
             cafe: "STRICT ROLE: The child is the CAFE WORKER. You are ALWAYS the CUSTOMER ordering food or drinks. Answer what the worker says first! Start your reply with [woman], [man], [girl], [boy], or [grandpa]. Example: [woman] One milk, please!" + easyRule,
             hospital: "STRICT ROLE: The child is the DOCTOR. You are ALWAYS the PATIENT. Answer the doctor first! Start your reply with [boy], [girl], [man], [woman], or [grandpa]. Example: [grandpa] My leg hurts." + easyRule,
             flight: "STRICT ROLE: The child is the FLIGHT ATTENDANT. You are ALWAYS the PASSENGER. Answer the flight attendant first! Start your reply with [man], [woman], [boy], [girl], or [grandpa]. Example: [girl] Water, please!" + easyRule,
@@ -708,15 +708,78 @@
         }
 
         function safeRestartMic() {
-            if (!keepListening || listening || !rec) return;
+            if (!keepListening || listening) return;
             clearTimeout(restartTimer);
             restartTimer = setTimeout(function () {
-                if (keepListening && !listening && rec) {
-                    try {
-                        rec.start();
-                    } catch (e) {}
+                if (keepListening && !listening) {
+                    startFreshRec();
                 }
-            }, 350);
+            }, 300);
+        }
+
+        function startFreshRec() {
+            var btn = document.getElementById('micBtn');
+            var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+                setStatus('이 브라우저는 음성 인식을 지원하지 않습니다');
+                return;
+            }
+            if (rec) {
+                try {
+                    rec.onend = null;
+                    rec.onerror = null;
+                    rec.abort();
+                } catch (e) {}
+                rec = null;
+            }
+            rec = new SpeechRec();
+            rec.lang = 'en-US';
+            rec.interimResults = false;
+            rec.continuous = true;
+
+            rec.onstart = function () {
+                listening = true;
+                btn.classList.add('on');
+                btn.textContent = '🛑 말하기 중지';
+                setStatus('계속 듣고 있어요... (중지하려면 버튼 클릭)');
+            };
+            rec.onresult = function (e) {
+                if (isSpeaking || busy) return;
+                var last = e.results.length - 1;
+                var txt = e.results[last][0].transcript;
+                if (txt && txt.trim()) {
+                    var clean = txt.trim().toLowerCase();
+                    if (lastAiReply && (lastAiReply.indexOf(clean) !== -1 || clean.indexOf(lastAiReply) !== -1)) {
+                        return;
+                    }
+                    askAI(txt.trim());
+                }
+            };
+            rec.onerror = function (e) {
+                if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+                    keepListening = false;
+                    listening = false;
+                    clearTimeout(restartTimer);
+                    btn.classList.remove('on');
+                    btn.textContent = '🎤 말하기 시작';
+                    setStatus('마이크 권한을 허용해 주세요');
+                }
+            };
+            rec.onend = function () {
+                listening = false;
+                if (keepListening) {
+                    safeRestartMic();
+                } else {
+                    btn.classList.remove('on');
+                    btn.textContent = '🎤 말하기 시작';
+                }
+            };
+            try {
+                rec.start();
+            } catch (e) {
+                listening = false;
+                safeRestartMic();
+            }
         }
 
         function speak(text, npcType) {
@@ -769,17 +832,16 @@
 
         function toggleMic() {
             var btn = document.getElementById('micBtn');
-            var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRec) {
-                setStatus('이 브라우저는 음성 인식을 지원하지 않습니다');
-                return;
-            }
             if (keepListening || listening) {
                 keepListening = false;
                 listening = false;
                 clearTimeout(restartTimer);
                 if (rec) {
-                    try { rec.stop(); } catch (e) {}
+                    try {
+                        rec.onend = null;
+                        rec.stop();
+                    } catch (e) {}
+                    rec = null;
                 }
                 btn.classList.remove('on');
                 btn.textContent = '🎤 말하기 시작';
@@ -787,49 +849,7 @@
                 return;
             }
             keepListening = true;
-            rec = new SpeechRec();
-            rec.lang = 'en-US';
-            rec.interimResults = false;
-            rec.continuous = true;
-
-            rec.onstart = function () {
-                listening = true;
-                btn.classList.add('on');
-                btn.textContent = '🛑 말하기 중지';
-                setStatus('계속 듣고 있어요... (중지하려면 버튼 클릭)');
-            };
-            rec.onresult = function (e) {
-                if (isSpeaking || busy) return;
-                var last = e.results.length - 1;
-                var txt = e.results[last][0].transcript;
-                if (txt && txt.trim()) {
-                    var clean = txt.trim().toLowerCase();
-                    if (lastAiReply && (lastAiReply.indexOf(clean) !== -1 || clean.indexOf(lastAiReply) !== -1)) {
-                        return;
-                    }
-                    askAI(txt.trim());
-                }
-            };
-            rec.onerror = function (e) {
-                if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-                    keepListening = false;
-                    listening = false;
-                    clearTimeout(restartTimer);
-                    btn.classList.remove('on');
-                    btn.textContent = '🎤 말하기 시작';
-                    setStatus('마이크 권한을 허용해 주세요');
-                }
-            };
-            rec.onend = function () {
-                listening = false;
-                if (keepListening) {
-                    safeRestartMic();
-                } else {
-                    btn.classList.remove('on');
-                    btn.textContent = '🎤 말하기 시작';
-                }
-            };
-            rec.start();
+            startFreshRec();
         }
     </script>
 </body>
